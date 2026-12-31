@@ -1,16 +1,278 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>hrmt.cc</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #11130e; color: #f5f6f9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    a { color: #c0ff01; text-decoration: none; font-size: 1rem; border: 1px solid rgba(192,255,1,0.35); padding: 10px 18px; border-radius: 8px; }
-    a:hover { background: rgba(192,255,1,0.12); }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>hermit</title>
+<meta name="description" content="hermit — hrmt.cc" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background-color: #c0ff01;
+    background-image: radial-gradient(rgba(17, 19, 14, 0.13) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  body {
+    position: relative;
+    color: #141512;
+    font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* --- OS X top menu bar (Chromatic Solana Signer) --- */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    height: 36px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom: 1px solid rgba(17, 19, 14, 0.14);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .menubar-right { display: inline-flex; align-items: center; gap: 14px; }
+  .menubar-icons { display: inline-flex; align-items: center; gap: 10px; color: rgba(17, 19, 14, 0.38); }
+  .menubar-icons svg { display: block; }
+  .menubar-clock {
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgba(17, 19, 14, 0.42);
+    white-space: nowrap;
+  }
+  .top-links { display: inline-flex; align-items: center; gap: 14px; padding-left: 4px; }
+  .top-links a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(17, 19, 14, 0.72);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.14s ease;
+  }
+  .top-links a:hover { color: #141512; }
+  .top-links a.menu-accent { color: #0e72ff; font-weight: 600; }
+  .top-links a.menu-accent:hover { color: #1454bd; }
+
+  /* --- Glossy Aqua pill buttons --- */
+  .btn {
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(17, 19, 14, 0.28);
+    background: linear-gradient(180deg, #ffffff 0%, #eaecef 100%);
+    box-shadow: 0 2px 5px rgba(17, 19, 14, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    color: #141512;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter 0.14s ease, transform 0.14s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .btn:hover { filter: brightness(0.98); }
+  .btn:active { transform: scale(0.98); }
+
+  #hermit {
+    position: absolute; left: 0; right: 0; top: 174px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 120px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #141512;
+  }
+  #buttons {
+    position: absolute; left: 0; right: 0; top: 569px;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+
+  /* --- 4 floating artifacts row --- */
+  #artifacts {
+    position: absolute; left: 0; right: 0; top: 307px;
+    display: flex; justify-content: center; align-items: flex-start; gap: 24px;
+  }
+  #artifacts > * { flex: 0 0 170px; width: 170px; height: 210px; position: relative; }
+
+  #model3d {
+    display: block; z-index: 2; cursor: pointer;
+    animation: float 3.2s ease-in-out infinite;
+  }
+  #model3d img {
+    display: block; width: 100%; height: 100%;
+    filter: drop-shadow(0 22px 26px rgba(17, 19, 14, 0.24));
+    transition: transform 0.18s ease, filter 0.18s ease;
+  }
+  #model3d:hover img {
+    transform: translateY(-10px) scale(1.16);
+    filter: drop-shadow(0 26px 30px rgba(17, 19, 14, 0.30));
+  }
+  #model3d:focus-visible { outline: 2px solid #0e72ff; outline-offset: 4px; border-radius: 7px; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* --- Big floating question marks --- */
+  .q-item { display: block; cursor: default; outline: none; }
+  .q-float {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    animation: float 3.2s ease-in-out infinite;
+    animation-delay: var(--delay, 0.6s);
+  }
+  .q-mark {
+    font-family: inherit;
+    font-size: 180px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #141512;
+    filter: blur(2.6px);
+    transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), filter 0.22s ease;
+  }
+  .q-item:hover .q-mark,
+  .q-item:focus-visible .q-mark {
+    transform: translateY(-5px) rotate(-1.2deg);
+    filter: blur(2.6px) drop-shadow(0 16px 18px rgba(17, 19, 14, 0.22));
+  }
+  .q-item-1 { --delay: 0.55s; }
+  .q-item-2 { --delay: 1.15s; }
+  .q-item-3 { --delay: 1.75s; }
+
+  /* Glossy Aqua capsule label (cart-meta): trails the cursor on hover, resolves to "coming soon!" */
+  .q-label {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, calc(-100% - 12px));
+    opacity: 0;
+    pointer-events: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #ffffff 0%, #ededf0 100%);
+    border: 1px solid rgba(17, 19, 14, 0.26);
+    border-radius: 999px;
+    padding: 5px 14px;
+    box-shadow: 0 3px 8px rgba(17, 19, 14, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    color: #141512;
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.14s ease, border-color 0.16s ease, box-shadow 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .q-item:hover .q-label,
+  .q-item:focus-visible .q-label {
+    opacity: 1;
+    border-color: rgba(17, 19, 14, 0.45);
+  }
+</style>
 </head>
 <body>
-  <a href="/gameboy/">/gameboy</a>
+  <header class="topbar">
+    <div class="menubar-right">
+      <div class="menubar-icons" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M1.8 6.2a9.2 9.2 0 0 1 12.4 0M4.3 8.9a5.6 5.6 0 0 1 7.4 0M6.8 11.6a2 2 0 0 1 2.4 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          <circle cx="8" cy="13.2" r="0.9" fill="currentColor" />
+        </svg>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M3 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          <rect x="2" y="9.5" width="2.6" height="4.2" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+          <rect x="11.4" y="9.5" width="2.6" height="4.2" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+        </svg>
+        <svg width="12" height="13" viewBox="0 0 14 16" fill="none">
+          <path d="M3.5 4.8L10.3 10.7L7 13.8V2.2L10.3 5.3L3.5 11.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg width="20" height="12" viewBox="0 0 24 14" fill="none">
+          <rect x="1" y="2" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.3" />
+          <path d="M21.8 5.2v3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M11.6 3.9L8.4 7.6h2.6l-.8 2.6 3.4-3.8H11l.6-2.5z" fill="currentColor" />
+        </svg>
+      </div>
+      <span id="menuClock" class="menubar-clock" aria-hidden="true">10:22 PM</span>
+      <nav class="top-links" aria-label="Project links">
+        <a href="https://hrmt.cc/gameboy/" target="_blank" rel="noopener">Gameboy</a>
+        <a href="https://github.com/socialitehermit" class="menu-accent" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="hermit">hermit</div>
+
+  <div id="artifacts">
+    <a id="model3d" href="https://hrmt.cc/gameboy/" target="_blank" rel="noopener" aria-label="Open the Gameboy">
+      <img src="assets/modretro.png" alt="ModRetro Chromatic" />
+    </a>
+
+    <div class="q-item q-item-1" tabindex="0" role="img" aria-label="Coming soon">
+      <div class="q-float"><span class="q-mark">?</span></div>
+      <span class="q-label" aria-hidden="true">coming soon!</span>
+    </div>
+
+    <div class="q-item q-item-2" tabindex="0" role="img" aria-label="Coming soon">
+      <div class="q-float"><span class="q-mark">?</span></div>
+      <span class="q-label" aria-hidden="true">coming soon!</span>
+    </div>
+
+    <div class="q-item q-item-3" tabindex="0" role="img" aria-label="Coming soon">
+      <div class="q-float"><span class="q-mark">?</span></div>
+      <span class="q-label" aria-hidden="true">coming soon!</span>
+    </div>
+  </div>
+
+  <div id="buttons">
+    <a class="btn" href="https://x.com/socialitehermit" target="_blank" rel="noopener">X</a>
+    <a class="btn" href="https://github.com/socialitehermit" target="_blank" rel="noopener">GitHub</a>
+  </div>
+
+  <script>
+    (function () {
+      var el = document.getElementById('menuClock');
+      if (el) {
+        var tick = function () {
+          el.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        };
+        tick();
+        setInterval(tick, 10000);
+      }
+
+      // "coming soon!" capsule follows the cursor over each question mark
+      Array.prototype.forEach.call(document.querySelectorAll('.q-item'), function (card) {
+        var bar = card.querySelector('.q-label');
+        if (!bar) return;
+        function follow(e) {
+          var r = card.getBoundingClientRect();
+          bar.style.left = (e.clientX - r.left) + 'px';
+          bar.style.top = (e.clientY - r.top) + 'px';
+        }
+        function enter(e) {
+          if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') follow(e);
+          else { bar.style.left = ''; bar.style.top = ''; } // keyboard focus: sit above the mark
+        }
+        // On leave the last pointer position is kept so the fade-out stays put instead of snapping to centre.
+        card.addEventListener('pointermove', follow);
+        card.addEventListener('mouseenter', enter);
+        card.addEventListener('focusin', enter);
+      });
+    })();
+  </script>
 </body>
 </html>
