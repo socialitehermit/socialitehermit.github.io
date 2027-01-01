@@ -87,8 +87,16 @@
   .btn:hover { filter: brightness(0.98); }
   .btn:active { transform: scale(0.98); }
 
+  .center {
+    min-height: 100vh;
+    padding-top: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+  }
   #hermit {
-    position: absolute; left: 0; right: 0; top: 174px;
     text-align: center;
     font-family: inherit;
     font-size: 120px;
@@ -98,7 +106,6 @@
     color: #141512;
   }
   #buttons {
-    position: absolute; left: 0; right: 0; top: 569px;
     display: flex; align-items: center; justify-content: center; gap: 12px;
   }
 
@@ -133,13 +140,15 @@
     </div>
   </header>
 
-  <div id="hermit">hermit</div>
+  <main class="center">
+    <div id="hermit">hermit</div>
 
-  <div id="buttons">
-    <a class="btn" href="https://x.com/socialitehermit" target="_blank" rel="noopener">X</a>
-    <a class="btn" href="https://github.com/socialitehermit" target="_blank" rel="noopener">GitHub</a>
-    <a class="btn" href="https://hrmt.cc/gameboy/">GameBoy</a>
-  </div>
+    <div id="buttons">
+      <a class="btn" href="https://x.com/socialitehermit" target="_blank" rel="noopener">X</a>
+      <a class="btn" href="https://github.com/socialitehermit" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://hrmt.cc/gameboy/">GameBoy</a>
+    </div>
+  </main>
 
   <script>
     (function () {
